@@ -13,4 +13,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-
+rootProject.name = "AM-Booster"
+include(":app")
