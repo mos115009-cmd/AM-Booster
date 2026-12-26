@@ -20,8 +20,14 @@ jobs:
         with:
           gradle-version: '8.7'
       - name: Unzip source
-        run: unzip -q AM-Booster-VPN-source-v1.7.3.zip -d src
-      - name: Build
+        run: unzip -q AM-Booster-VPN-source-v1.7.6.zip -d src
+      - name: Download server regions
+        run: python3 src/p2p-core/gen_regions.py
+      - name: Build P2P engine
+        run: |
+          sdkmanager "ndk;26.3.11579264"
+          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264" bash src/p2p-core/build.sh
+      - name: Build APK
         run: cd src && gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
