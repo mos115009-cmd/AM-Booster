@@ -1,35 +1,47 @@
-name: Build APK
+name: AM-Booster APK Build
+
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build AM-Booster
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
         with:
+          accept-android-sdk-licenses: true
           packages: platform-tools
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android Licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Unzip source
-        run: unzip -q AM-Booster-VPN-source-v1.7.6.zip -d src
-      - name: Download server regions
-        run: python3 src/p2p-core/gen_regions.py
-      - name: Build P2P engine
+
+      - name: Check Project Files
         run: |
-          sdkmanager "ndk;26.3.11579264"
-          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264" bash src/p2p-core/build.sh
-      - name: Build APK
-        run: cd src && gradle :app:assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: AM-Booster-APK
-          path: src/app/build/outputs/apk/debug/app-debug.apk
+          test -f app/src/main/AndroidManifest.xml
+          test -f app/src/main/res/values/themes.xml
+          echo "Project files verified"
+
+      - name: Build
