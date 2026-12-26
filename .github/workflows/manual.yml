@@ -19,7 +19,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Unpack Source
-        run: unzip -o AM-Booster-VPN-source-v1.7.7.zip
+        run: |
+          rm -rf app p2p-core
+          unzip -o AM-Booster-VPN-source-v1.7.7.zip
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
